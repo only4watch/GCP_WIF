@@ -1,8 +1,9 @@
 name: terraform
-on:
-  pull_request:
+'on':
+  pull_request: null
   push:
-    branches: [main]
+    branches:
+      - main
 permissions:
   contents: read
   id-token: write
@@ -12,17 +13,32 @@ jobs:
     environment: dev
     defaults:
       run:
-        working-directory: week3
+        working-directory: '${{ vars.TF_WORKING_DIRECTORY }}'
     steps:
-      - uses: actions/checkout@v4
-      - uses: google-github-actions/auth@v2
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Authenticate to GCP
+        uses: google-github-actions/auth@v2
         with:
-          workload_identity_provider: projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/github-pool/providers/github-provider
-          service_account: week6-tf-sa@PROJECT_ID.iam.gserviceaccount.com
-      - uses: hashicorp/setup-terraform@v3
-      - run: terraform fmt -check -recursive
-      - run: terraform init -backend-config="bucket=PROJECT_ID-tfstate" -backend-config="prefix=week3/dev"
-      - run: terraform validate
-      - run: terraform plan -var-file=env/dev.tfvars -out=dev.plan
-      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: terraform apply -auto-approve dev.plan
+          workload_identity_provider: '${{ secrets.WIF_PROVIDER }}'
+          service_account: '${{ vars.TF_SERVICE_ACCOUNT }}'
+          project_id: '${{ vars.GCP_PROJECT_ID }}'
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+      - name: Terraform Format
+        run: terraform fmt -check -recursive
+      - name: Terraform Init
+        run: |
+          terraform init \
+            -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}" \
+            -backend-config="prefix=${{ vars.TF_STATE_PREFIX }}"
+      - name: Terraform Validate
+        run: terraform validate
+      - name: Terraform Plan
+        run: |
+          terraform plan \
+            -var-file="env/${{ vars.TF_ENV }}.tfvars" \
+            -out="${{ vars.TF_ENV }}.plan"
+      - name: Terraform Apply
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: 'terraform apply -auto-approve "${{ vars.TF_ENV }}.plan"'
