@@ -36,7 +36,7 @@ jobs:
         run: terraform validate
       - name: Terraform Plan
         run: |
-          terraform plan  -out=dev1.plan
+          terraform plan -out=dev.plan
       - name: Terraform Apply
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: 'terraform apply -auto-approve "${{ vars.TF_ENV }}.plan"'
