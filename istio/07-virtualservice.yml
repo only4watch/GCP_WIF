@@ -1,0 +1,26 @@
+
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: demo-virtualservice
+  namespace: istio-demo
+spec:
+  hosts:
+  - "demo.example.com"
+  gateways:
+  - demo-gateway
+  http:
+  - route:
+    - destination:
+        host: demo-app.istio-demo.svc.cluster.local
+        subset: v1
+        port:
+          number: 80
+      weight: 80
+    - destination:
+        host: demo-app.istio-demo.svc.cluster.local
+        subset: v2
+        port:
+          number: 80
+      weight: 20
+

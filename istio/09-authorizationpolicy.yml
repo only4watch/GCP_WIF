@@ -1,0 +1,17 @@
+
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: demo-authorization
+  namespace: istio-demo
+spec:
+  selector:
+    matchLabels:
+      app: demo-app
+  action: ALLOW
+  rules:
+  - to:
+    - operation:
+        methods:
+        - GET
+
