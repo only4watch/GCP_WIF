@@ -1,0 +1,28 @@
+name: terraform
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    environment: dev
+    defaults:
+      run:
+        working-directory: week3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: week6-tf-sa@PROJECT_ID.iam.gserviceaccount.com
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend-config="bucket=PROJECT_ID-tfstate" -backend-config="prefix=week3/dev"
+      - run: terraform validate
+      - run: terraform plan -var-file=env/dev.tfvars -out=dev.plan
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: terraform apply -auto-approve dev.plan
