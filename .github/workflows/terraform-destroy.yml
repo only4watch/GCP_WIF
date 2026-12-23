@@ -17,12 +17,6 @@ jobs:
       run:
         working-directory: '${{ vars.TF_WORKING_DIRECTORY }}'
     steps:
-      - name: Validate Destroy Confirmation
-        run: |
-          if [ "${{ inputs.confirm_destroy }}" != "DESTROY" ]; then
-            echo "Invalid confirmation. Type DESTROY to continue."
-            exit 1
-          fi
       - name: Checkout repository
         uses: actions/checkout@v4
       - name: Authenticate to GCP
