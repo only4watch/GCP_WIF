@@ -34,9 +34,9 @@ jobs:
             -backend-config="prefix=${{ vars.TF_STATE_PREFIX }}"
       - name: Terraform Validate
         run: terraform validate
-      - name: Terraform Plan
+      - name: Terraform Plan  
         run: |
-          terraform plan -out=dev.plan
+          terraform plan -var-file="env/${{ vars.TF_ENV }}/${{ vars.TF_ENV }}.tfvars" -input=false -out="${{ vars.TF_ENV }}.plan"
       - name: Terraform Apply
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: 'terraform apply -auto-approve "${{ vars.TF_ENV }}.plan"'
+        run: 'terraform apply -input=false -auto-approve "${{ vars.TF_ENV }}.plan"'
